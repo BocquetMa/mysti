@@ -1,0 +1,1092 @@
+/* ===== MYSTIPOKE - COMPOSANTS UI ===== */
+
+/* Lobby et salles multijoueur */
+.lobby-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.rooms-section, 
+.create-section {
+    background: rgba(255,255,255,0.08);
+    border-radius: 25px;
+    padding: 35px;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-light);
+}
+
+.rooms-section h3, 
+.create-section h3 {
+    color: var(--text-light);
+    font-size: 1.8rem;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.room-item {
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    margin: 20px 0;
+    border: 2px solid var(--glass-border);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.room-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.6s;
+}
+
+.room-item:hover {
+    transform: translateX(10px) scale(1.02);
+    border-color: var(--primary-color);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    background: rgba(255,255,255,0.15);
+}
+
+.room-item:hover::before {
+    left: 100%;
+}
+
+.room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.room-header h4 {
+    color: var(--text-light);
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.room-id {
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 8px 15px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.lobby-actions, 
+.replays-actions, 
+.results-actions, 
+.results-navigation,
+.rules-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Écran de salle */
+.room-info {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 35px;
+    border-radius: 25px;
+    margin-bottom: 40px;
+    box-shadow: var(--shadow-light);
+    position: relative;
+    overflow: hidden;
+}
+
+.room-info::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: rotate 25s linear infinite reverse;
+}
+
+.room-info h2 {
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+    z-index: 1;
+    position: relative;
+}
+
+.room-header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    z-index: 1;
+    position: relative;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.room-details {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.room-host {
+    font-size: 1.1rem;
+}
+
+.room-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.room-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.players-panel, 
+.chat-panel {
+    background: rgba(255,255,255,0.08);
+    border-radius: 25px;
+    padding: 35px;
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-light);
+}
+
+.players-panel h3,
+.chat-panel h3 {
+    color: var(--text-light);
+    font-size: 1.6rem;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+.player-slot {
+    background: rgba(255,255,255,0.1);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    margin: 20px 0;
+    border: 2px solid var(--glass-border);
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(10px);
+}
+
+.player-slot.occupied {
+    border-color: var(--success-color);
+    background: rgba(78, 205, 196, 0.15);
+    box-shadow: 0 8px 25px rgba(78, 205, 196, 0.2);
+}
+
+.player-slot.ready {
+    border-color: var(--success-color);
+    background: rgba(78, 205, 196, 0.25);
+    box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+    animation: pulse 2s infinite;
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.ready-indicator {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: var(--transition-smooth);
+}
+
+.ready-indicator.ready {
+    background: var(--success-color);
+    box-shadow: 0 0 20px var(--success-color);
+    animation: pulse 2s infinite;
+}
+
+.ready-section {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.ready-status {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: var(--text-light);
+}
+
+.countdown-section {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.countdown-title {
+    color: var(--text-light);
+    font-size: 2rem;
+}
+
+.countdown-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-top: 15px;
+}
+
+/* Chat système */
+.chat-container {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    border: 2px solid var(--glass-border);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+}
+
+.message {
+    margin-bottom: 15px;
+    padding: 12px 20px;
+    border-radius: var(--border-radius);
+    max-width: 80%;
+    word-wrap: break-word;
+    animation: messageSlide 0.3s ease-out;
+}
+
+.message.own {
+    background: linear-gradient(45deg, var(--success-color), #44a08d);
+    color: white;
+    margin-left: auto;
+    text-align: right;
+    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+}
+
+.message.other {
+    background: rgba(255,255,255,0.15);
+    color: var(--text-light);
+    backdrop-filter: blur(10px);
+}
+
+.message.system {
+    background: linear-gradient(45deg, var(--warning-color), #ff9f43);
+    color: white;
+    text-align: center;
+    font-weight: bold;
+    margin: 0 auto;
+    max-width: 100%;
+    box-shadow: 0 4px 15px rgba(254, 202, 87, 0.3);
+}
+
+.message-input-container {
+    display: flex;
+    gap: 15px;
+}
+
+.message-input {
+    flex: 1;
+    padding: 15px 20px;
+    border: 2px solid var(--glass-border);
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    background: rgba(255,255,255,0.1);
+    color: var(--text-light);
+    backdrop-filter: blur(10px);
+    transition: var(--transition-smooth);
+}
+
+.message-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+    outline: none;
+}
+
+.message-input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Écran de jeu */
+.game-header {
+    background: var(--glass-bg);
+    border-radius: 25px;
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: center;
+    box-shadow: var(--shadow-light);
+    backdrop-filter: blur(20px);
+    border: 2px solid var(--glass-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.game-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: scan 3s infinite;
+}
+
+.turn-info {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    z-index: 1;
+    position: relative;
+}
+
+.theme-display {
+    font-size: 1.4rem;
+    color: var(--text-light);
+    margin: 15px 0;
+    font-weight: 600;
+    z-index: 1;
+    position: relative;
+}
+
+.game-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 25px;
+    z-index: 1;
+    position: relative;
+}
+
+.progress {
+    flex: 1;
+    background: rgba(255,255,255,0.2);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    height: 15px;
+    border: 2px solid var(--glass-border);
+    margin: 0 25px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(45deg, var(--success-color), #44a08d, var(--primary-color));
+    background-size: 200% 200%;
+    animation: progressMove 3s ease infinite;
+    border-radius: 15px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+}
+
+.timer {
+    background: linear-gradient(45d, var(--danger-color), #ee5a52);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-weight: bold;
+    min-width: 100px;
+    font-size: 1.2rem;
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+    animation: timerPulse 1s infinite;
+}
+
+.game-mode-display {
+    font-weight: bold;
+    color: var(--text-light);
+    font-size: 1.2rem;
+}
+
+.game-board {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    perspective: 1000px;
+}
+
+.player-area {
+    background: var(--glass-bg);
+    border-radius: 30px;
+    padding: 35px;
+    width: 500px;
+    box-shadow: var(--shadow-heavy);
+    backdrop-filter: blur(20px);
+    border: 2px solid var(--glass-border);
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.player-area::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%);
+    animation: shimmer 4s infinite;
+    pointer-events: none;
+}
+
+.player-area:hover {
+    transform: translateY(-5px) rotateY(2deg);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+}
+
+.player-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 25px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    z-index: 1;
+    position: relative;
+}
+
+.pokemon-display {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    min-height: 160px;
+    align-items: center;
+    perspective: 1000px;
+}
+
+.pokemon-card {
+    background: rgba(255,255,255,0.15);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: var(--transition-smooth);
+    border: 2px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.pokemon-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+}
+
+.pokemon-card:hover {
+    transform: translateY(-15px) rotateX(10deg) rotateY(10deg) scale(1.05);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+    border-color: var(--primary-color);
+}
+
+.pokemon-card:hover::before {
+    transform: translateX(100%);
+}
+
+.pokemon-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 15px rgba(0,0,0,0.3));
+    transition: var(--transition-smooth);
+}
+
+.pokemon-card:hover .pokemon-img {
+    transform: scale(1.1) rotateY(15deg);
+    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.4));
+}
+
+.pokemon-name {
+    margin-top: 15px;
+    font-weight: bold;
+    color: var(--text-light);
+    text-transform: capitalize;
+    font-size: 1.2rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.clues-area {
+    margin-bottom: 25px;
+}
+
+.clue-card {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 22px;
+    margin: 15px 0;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    font-weight: 600;
+    font-size: 1.1rem;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.clue-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+}
+
+.clue-card:hover:not(.used) {
+    transform: translateX(15px) scale(1.03) rotateY(5deg);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    border-color: var(--warning-color);
+}
+
+.clue-card:hover:not(.used)::before {
+    transform: translateX(100%);
+}
+
+.clue-card.used {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+    transform: none;
+    box-shadow: none;
+}
+
+.clue-card.used::before {
+    display: none;
+}
+
+.team-area {
+    border-top: 3px solid var(--glass-border);
+    padding-top: 25px;
+    position: relative;
+}
+
+.team-area::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    border-radius: 2px;
+}
+
+.team-title {
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.team-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    min-height: 140px;
+    perspective: 1000px;
+}
+
+.team-pokemon {
+    width: 80px;
+    height: 80px;
+    border-radius: 15px;
+    border: 3px solid var(--glass-border);
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.team-pokemon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: scale(0);
+    transition: transform 0.4s;
+}
+
+.team-pokemon:hover {
+    transform: scale(1.15) rotateY(15deg);
+    border-color: var(--primary-color);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+}
+
+.team-pokemon:hover::before {
+    transform: scale(1);
+}
+
+.team-pokemon img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.team-pokemon.empty {
+    border-style: dashed;
+    border-color: var(--glass-border);
+    color: var(--text-muted);
+    font-size: 2rem;
+}
+
+.game-actions {
+    text-align: center;
+    margin-top: 30px;
+}
+
+/* Modal système */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: modalFadeIn 0.4s ease-out;
+}
+
+.modal-content {
+    background: var(--glass-bg);
+    padding: 50px;
+    border-radius: 30px;
+    text-align: center;
+    max-width: 700px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px);
+    border: 2px solid var(--glass-border);
+    color: var(--text-light);
+    position: relative;
+    overflow: hidden;
+    animation: modalSlideIn 0.5s ease-out;
+}
+
+.modal-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+    animation: shimmer 3s infinite;
+    pointer-events: none;
+}
+
+.modal-content h3 {
+    font-size: 2rem;
+    margin-bottom: 25px;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    z-index: 1;
+    position: relative;
+}
+
+.modal-pokemon {
+    margin: 30px 0;
+    z-index: 1;
+    position: relative;
+}
+
+.modal-pokemon img {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));
+    animation: float 3s ease-in-out infinite;
+}
+
+.modal-pokemon h4 {
+    font-size: 1.8rem;
+    margin-top: 20px;
+    color: var(--text-light);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.modal-actions {
+    margin-top: 40px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Pouvoirs spéciaux */
+.special-power {
+    background: var(--glass-bg);
+    border: 2px solid var(--glass-border);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    margin: 15px 0;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(10px);
+}
+
+.special-power:hover {
+    transform: translateY(-5px) scale(1.02);
+    border-color: var(--primary-color);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+}
+
+.special-power h4 {
+    color: var(--text-light);
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+}
+
+.special-power p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Toast notifications */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(45deg, var(--success-color), #44a08d);
+    color: white;
+    padding: 20px 30px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    backdrop-filter: blur(15px);
+    z-index: 1001;
+    animation: slideInRight 0.5s ease-out;
+    font-weight: 600;
+    font-size: 1.1rem;
+    max-width: 400px;
+    border: 2px solid var(--glass-border);
+}
+
+.toast.error {
+    background: linear-gradient(45deg, var(--danger-color), #ee5a52);
+}
+
+.toast.success {
+    background: linear-gradient(45deg, var(--success-color), #44a08d);
+}
+
+.toast.warning {
+    background: linear-gradient(45deg, var(--warning-color), #ff9f43);
+}
+
+/* Loading overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.loading-content {
+    background: var(--glass-bg);
+    padding: 50px;
+    border-radius: 25px;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    border: 2px solid var(--glass-border);
+    color: var(--text-light);
+    animation: pulse 2s infinite;
+}
+
+.loading-content h3 {
+    margin-top: 25px;
+    font-size: 1.5rem;
+}
+
+/* Écran de résultats */
+.results-title {
+    font-size: 3rem;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color), #f093fb, #f5576c);
+    background-size: 300% 300%;
+    animation: gradientText 3s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 30px;
+    text-shadow: 0 0 30px rgba(255,255,255,0.5);
+    text-align: center;
+}
+
+.teams-comparison {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin: 40px 0;
+    flex-wrap: wrap;
+}
+
+.final-team {
+    background: rgba(255,255,255,0.08);
+    border-radius: 25px;
+    padding: 30px;
+    margin: 25px;
+    border: 2px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition-smooth);
+}
+
+.final-team:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+}
+
+.final-team h3 {
+    color: var(--text-light);
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.final-pokemon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.final-pokemon-card {
+    background: var(--glass-bg);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--glass-border);
+    transition: var(--transition-smooth);
+    cursor: pointer;
+}
+
+.final-pokemon-card:hover {
+    transform: scale(1.1) rotateY(10deg);
+    border-color: var(--primary-color);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+}
+
+.final-pokemon-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+}
+
+.final-pokemon-card div {
+    color: var(--text-light);
+    font-weight: 600;
+    margin-top: 10px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Écran des règles */
+.rules-title {
+    color: var(--text-light);
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    text-align: center;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.rules-content {
+    background: rgba(255,255,255,0.08);
+    border-radius: 25px;
+    padding: 40px;
+    margin: 30px 0;
+    backdrop-filter: blur(15px);
+    border: 2px solid var(--glass-border);
+    box-shadow: var(--shadow-light);
+    color: var(--text-light);
+}
+
+.rules-section {
+    margin-bottom: 40px;
+}
+
+.rules-section h3 {
+    color: var(--text-light);
+    font-size: 1.8rem;
+    margin: 30px 0 20px 0;
+    font-weight: 700;
+}
+
+.rules-section p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin: 15px 0;
+}
+
+.rules-list {
+    margin-left: 25px;
+    line-height: 1.8;
+}
+
+.rules-list li {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin: 15px 0;
+}
+
+.powers-list {
+    margin-left: 25px;
+    line-height: 1.8;
+}
+
+.powers-list li {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin: 15px 0;
+}
+
+.theme-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.theme-type {
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(10px);
+}
+
+.theme-type:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+}
+
+.theme-type.type-fire {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+}
+
+.theme-type.type-generation {
+    background: linear-gradient(45deg, #4ecdc4, #44a08d);
+}
+
+.theme-type.type-habitat {
+    background: linear-gradient(45deg, #45b7d1, #3498db);
+}
+
+.theme-type.type-silhouette {
+    background: linear-gradient(45deg, #96ceb4, #74b9ff);
+}
+
+.theme-type.type-stats {
+    background: linear-gradient(45deg, #feca57, #ff9f43);
+}
+
+.theme-type.type-dimensions {
+    background: linear-gradient(45deg, #a29bfe, #6c5ce7);
+}
+
+/* Formulaire de création de salle */
+.create-room-form {
+    background: rgba(255,255,255,0.1);
+    border-radius: 25px;
+    padding: 35px;
+    backdrop-filter: blur(15px);
+    border: 2px solid var(--glass-border);
+}
+
+/* Classes utilitaires pour les composants */
+.component-enter {
+    animation: slideIn 0.6s ease-out;
+}
+
+.component-exit {
+    animation: slideOutRight 0.4s ease-out;
+}
+
+.component-highlight {
+    animation: glow 2s ease-in-out infinite;
+}
+
+.component-shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+.component-celebrate {
+    animation: celebration 2s ease-in-out;
+}
