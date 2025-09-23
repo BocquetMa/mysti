@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Team Builder Challenge</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .room-setup {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .room-input {
+            margin: 20px 0;
+        }
+
+        .room-input input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 200px;
+            text-align: center;
+        }
+
+        .room-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .player-status {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .player-status div {
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: #f8f9fa;
+        }
+
+        .player-status .ready {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .game-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .theme-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .theme-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .theme-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .theme-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .loading-screen {
+            text-align: center;
+            padding: 50px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .guess-phase {
+            display: none;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .player-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .pokemon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pokemon-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid #dee2e6;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pokemon-card:hover {
+            border-color: #ff6b6b;
+            transform: scale(1.05);
+        }
+
+        .pokemon-card img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            filter: brightness(0);
+        }
+
+        .pokemon-card.revealed img {
+            filter: brightness(1);
+        }
+
+        .clues-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .clues-container h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .clue {
+            background: white;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .team-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .team-member {
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #667eea;
+            color: white;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: #4ecdc4;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .success-animation {
+            animation: success 0.6s ease;
+        }
+
+        @keyframes success {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .winner-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .winner-screen h2 {
+            font-size: 2rem;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin: 2px;
+            color: white;
+        }
+
+        .type-fire { background: #ee8130; }
+        .type-water { background: #6390f0; }
+        .type-electric { background: #f7d02c; color: #333; }
+        .type-grass { background: #7ac74c; }
+        .type-ice { background: #96d9d6; color: #333; }
+        .type-fighting { background: #c22e28; }
+        .type-poison { background: #a33ea1; }
+        .type-ground { background: #e2bf65; color: #333; }
+        .type-flying { background: #a98ff3; }
+        .type-psychic { background: #f95587; }
+        .type-bug { background: #a6b91a; }
+        .type-rock { background: #b6a136; }
+        .type-ghost { background: #735797; }
+        .type-dragon { background: #6f35fc; }
+        .type-dark { background: #705746; }
+        .type-steel { background: #b7b7ce; color: #333; }
+        .type-fairy { background: #d685ad; }
+
+        @media (max-width: 768px) {
+            .theme-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            .pokemon-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Pokémon Team Builder Challenge</h1>
+            <p>Construis ton équipe par la devinette et affronte ton adversaire !</p>
+        </div>
+
+        <!-- Écran de salon -->
+        <div id="roomScreen" class="room-setup">
+            <h2>🎮 Créer ou Rejoindre un Salon</h2>
+            <div class="room-input">
+                <input type="text" id="roomCode" placeholder="Code du salon" maxlength="6">
+                <button onclick="createRoom()">Créer Salon</button>
+                <button onclick="joinRoom()">Rejoindre</button>
+            </div>
+            <div id="roomInfo" class="room-info" style="display: none;">
+                Salon: <span id="currentRoom"></span>
+                <br>
+                Code à partager: <span id="shareCode"></span>
+            </div>
+            <div id="playerStatus" class="player-status" style="display: none;">
+                <div id="player1Status">Joueur 1: En attente</div>
+                <div id="player2Status">Joueur 2: Absent</div>
+            </div>
+            <button id="startGameBtn" onclick="startMultiplayerGame()" style="display: none;">Commencer la partie</button>
+        </div>
+
+        <div class="game-screen" style="display: none;">
+            <!-- Écran de sélection de thème -->
+            <div id="themeScreen" class="theme-selection fade-in">
+                <div class="theme-card" onclick="selectTheme('types')">
+                    <h3>🔄 Types</h3>
+                    <p>Devine les Pokémon en fonction de leurs types élémentaires</p>
+                </div>
+                <div class="theme-card" onclick="selectTheme('generations')">
+                    <h3>📊 Générations</h3>
+                    <p>Indices basés sur les générations des Pokémon</p>
+                </div>
+                <div class="theme-card" onclick="selectTheme('silhouettes')">
+                    <h3>👥 Silhouettes</h3>
+                    <p>Reconnais les Pokémon par leurs formes caractéristiques</p>
+                </div>
+                <div class="theme-card" onclick="selectTheme('descriptions')">
+                    <h3>📝 Descriptions</h3>
+                    <p>Descriptions approximatives pour deviner les Pokémon</p>
+                </div>
+            </div>
+
+            <!-- Écran de jeu principal -->
+            <div id="gameScreen" class="guess-phase" style="display: none;">
+                <div class="player-info" id="playerInfo">
+                    Tour du Joueur 1 pour deviner
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <div class="clues-container" id="cluesContainer">
+                    <h3>💡 Indices</h3>
+                    <div id="clues"></div>
+                </div>
+
+                <div class="pokemon-grid" id="pokemonGrid"></div>
+
+                <div class="controls">
+                    <button onclick="nextPhase()">Jeu suivant</button>
+                    <button class="secondary" onclick="showShowdown()">Passer au combat</button>
+                </div>
+
+                <div class="team-display" id="teamDisplay"></div>
+            </div>
+
+            <!-- Écran de fin de partie -->
+            <!-- Écran de chargement -->
+            <div id="loadingScreen" class="loading-screen" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Chargement des Pokémon... <span id="loadingProgress">0%</span></p>
+            </div>
+
+            <div id="winnerScreen" class="winner-screen" style="display: none;">
+                <h2>✨ Équipes Complètes !</h2>
+                <p>Vos équipes sont prêtes pour le combat !</p>
+                <div class="controls">
+                    <button onclick="showShowdown()">🌐 Aller sur Pokémon Showdown</button>
+                    <button class="secondary" onclick="resetGame()">🔄 Rejouer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration du jeu
+        const POKEMON_COUNT = 1010; // Tous les Pokémon jusqu'à la génération 9
+        let pokemonDatabase = [];
+        let loadedPokemonCount = 0;
+        let socket = null;
+        let currentRoom = null;
+        let playerNumber = null;
+        let playersReady = { player1: false, player2: false };
+
+        let gameState = {
+            currentTheme: null,
+            currentPlayer: 1,
+            player1Team: [],
+            player2Team: [],
+            currentPokemon: [],
+            currentPhase: 'loading',
+            roundsPlayed: 0,
+            pokemonLoaded: false,
+            isMultiplayer: false,
+            gameRoom: null
+        };
+
+        function selectTheme(theme) {
+            gameState.currentTheme = theme;
+            document.getElementById('themeScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            document.getElementById('gameScreen').classList.add('fade-in');
+            
+            // En mode multijoueur, envoyer le thème à l'autre joueur
+            if (gameState.isMultiplayer && socket) {
+                socket.emit('select-theme', {
+                    room: currentRoom,
+                    theme: theme
+                });
+            }
+            
+            startNewRound();
+        }
+
+        function startNewRound() {
+            gameState.roundsPlayed++;
+            updateProgressBar();
+            
+            // Sélectionner 3 Pokémon aléatoires
+            gameState.currentPokemon = getRandomPokemon(3);
+            
+            // Mettre à jour l'interface
+            updatePlayerInfo();
+            displayClues();
+            displayPokemonChoices();
+            updateTeamDisplay();
+        }
+
+        function getRandomPokemon(count) {
+            const shuffled = [...pokemonDatabase].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        function updatePlayerInfo() {
+            const infoElement = document.getElementById('playerInfo');
+            if (gameState.currentPlayer === 1) {
+                infoElement.textContent = "Tour du Joueur 1 pour deviner - Joueur 2 voit les Pokémon";
+            } else {
+                infoElement.textContent = "Tour du Joueur 2 pour deviner - Joueur 1 voit les Pokémon";
+            }
+        }
+
+        function displayClues() {
+            const cluesContainer = document.getElementById('clues');
+            cluesContainer.innerHTML = '';
+            
+            gameState.currentPokemon.forEach((pokemon, index) => {
+                const clueElement = document.createElement('div');
+                clueElement.className = 'clue';
+                
+                let clueText = '';
+                switch (gameState.currentTheme) {
+                    case 'types':
+                        clueText = `Pokémon ${index + 1}: Types - ${pokemon.types.join('/')}`;
+                        break;
+                    case 'generations':
+                        clueText = `Pokémon ${index + 1}: Génération ${pokemon.generation}`;
+                        break;
+                    case 'silhouettes':
+                        clueText = `Pokémon ${index + 1}: Silhouette caractéristique`;
+                        break;
+                    case 'descriptions':
+                        clueText = `Pokémon ${index + 1}: ${pokemon.description}`;
+                        break;
+                    case 'height':
+                        clueText = `Pokémon ${index + 1}: Taille - ${pokemon.height}m`;
+                        break;
+                    case 'weight':
+                        clueText = `Pokémon ${index + 1}: Poids - ${pokemon.weight}kg`;
+                        break;
+                    case 'cries':
+                        clueText = `Pokémon ${index + 1}: Cri caractéristique`;
+                        if (pokemon.cries) {
+                            clueText += ` <button onclick="playCry('${pokemon.cries}')">🎵 Écouter</button>`;
+                        }
+                        break;
+                    case 'habitat':
+                        clueText = `Pokémon ${index + 1}: Habitat - ${pokemon.habitat}`;
+                        break;
+                    case 'egg-groups':
+                        clueText = `Pokémon ${index + 1}: Groupes d'œufs - ${pokemon.egg_groups.join(', ')}`;
+                        break;
+                    case 'abilities':
+                        clueText = `Pokémon ${index + 1}: Talents - ${pokemon.abilities.join(', ')}`;
+                        break;
+                    case 'stats':
+                        const highestStat = Object.entries(pokemon.stats)
+                            .sort((a, b) => b[1] - a[1])[0];
+                        clueText = `Pokémon ${index + 1}: Stat la plus élevée - ${highestStat[0]} (${highestStat[1]})`;
+                        break;
+                    case 'color':
+                        clueText = `Pokémon ${index + 1}: Couleur principale - ${pokemon.color}`;
+                        break;
+                }
+                
+                clueElement.innerHTML = clueText;
+                cluesContainer.appendChild(clueElement);
+            });
+        }
+
+        function playCry(cryUrl) {
+            const audio = new Audio(cryUrl);
+            audio.play().catch(e => console.log('Impossible de jouer le cri:', e));
+        }
+
+        function displayPokemonChoices() {
+            const gridElement = document.getElementById('pokemonGrid');
+            gridElement.innerHTML = '';
+            
+            gameState.currentPokemon.forEach((pokemon, index) => {
+                const card = document.createElement('div');
+                card.className = 'pokemon-card';
+                
+                // Afficher "? ? ?" au lieu des informations du Pokémon pour le joueur qui devine
+                if ((gameState.currentPlayer === 1 && playerNumber === 2) || 
+                    (gameState.currentPlayer === 2 && playerNumber === 1)) {
+                    card.innerHTML = `
+                        <div style="font-size: 3rem; margin: 15px 0;">❓</div>
+                        <h4>Pokémon ${index + 1}</h4>
+                        <div class="types">
+                            <span class="type-badge">???</span>
+                        </div>
+                    `;
+                } else {
+                    // Le joueur qui présente voit les Pokémon normalement
+                    card.innerHTML = `
+                        <img src="${pokemon.sprite}" alt="${pokemon.name}">
+                        <h4>Pokémon ${index + 1}</h4>
+                        <div class="types">
+                            ${pokemon.types.map(type => `<span class="type-badge type-${type.toLowerCase()}">${type}</span>`).join('')}
+                        </div>
+                    `;
+                }
+                
+                card.onclick = () => selectPokemon(pokemon);
+                gridElement.appendChild(card);
+            });
+        }
+
+        function selectPokemon(pokemon) {
+            if (gameState.currentPlayer === 1) {
+                gameState.player1Team.push(pokemon);
+            } else {
+                gameState.player2Team.push(pokemon);
+            }
+            
+            // En mode multijoueur, envoyer la sélection à l'autre joueur
+            if (gameState.isMultiplayer && socket) {
+                socket.emit('pokemon-selected', {
+                    room: currentRoom,
+                    player: playerNumber,
+                    pokemon: pokemon
+                });
+            }
+            
+            // Réinitialiser pour le prochain tour
+            document.querySelectorAll('.pokemon-card').forEach(card => {
+                card.classList.add('revealed');
+            });
+            
+            updateTeamDisplay();
+            
+            // Vérifier si le jeu est terminé
+            if (gameState.player1Team.length >= 6 && gameState.player2Team.length >= 6) {
+                endGame();
+            }
+        }
+
+        function nextPhase() {
+            // Changer de joueur
+            gameState.currentPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+            
+            // En mode multijoueur, envoyer le changement de tour
+            if (gameState.isMultiplayer && socket) {
+                socket.emit('next-phase', {
+                    room: currentRoom,
+                    currentPlayer: gameState.currentPlayer
+                });
+            }
+            
+            // Démarrer un nouveau round
+            startNewRound();
+        }
+
+        function updateProgressBar() {
+            const totalRounds = 12; // 6 Pokémon par joueur × 2 joueurs
+            const progress = (gameState.roundsPlayed / totalRounds) * 100;
+            document.getElementById('progressBar').style.width = `${Math.min(progress, 100)}%`;
+        }
+
+        function updateTeamDisplay() {
+            const teamDisplay = document.getElementById('teamDisplay');
+            teamDisplay.innerHTML = '';
+            
+            const currentTeam = gameState.currentPlayer === 1 ? gameState.player1Team : gameState.player2Team;
+            
+            for (let i = 0; i < 6; i++) {
+                const teamSlot = document.createElement('div');
+                teamSlot.className = 'team-member';
+                
+                if (currentTeam[i]) {
+                    teamSlot.innerHTML = `
+                        <img src="${currentTeam[i].sprite}" alt="${currentTeam[i].name}" style="width: 50px; height: 50px;">
+                        <div>${currentTeam[i].name}</div>
+                    `;
+                } else {
+                    teamSlot.innerHTML = 'Slot vide';
+                    teamSlot.style.opacity = '0.5';
+                }
+                
+                teamDisplay.appendChild(teamSlot);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('winnerScreen').style.display = 'block';
+            document.getElementById('winnerScreen').classList.add('fade-in');
+        }
+
+        function showShowdown() {
+            const team1 = gameState.player1Team.map(p => p.name).join(',');
+            const team2 = gameState.player2Team.map(p => p.name).join(',');
+            
+            const showdownUrl = `https://play.pokemonshowdown.com/?team=${encodeURIComponent(team1)}&opponentTeam=${encodeURIComponent(team2)}`;
+            window.open(showdownUrl, '_blank');
+        }
+
+        function resetGame() {
+            gameState = {
+                currentTheme: null,
+                currentPlayer: 1,
+                player1Team: [],
+                player2Team: [],
+                currentPokemon: [],
+                currentPhase: 'theme',
+                roundsPlayed: 0
+            };
+            
+            document.getElementById('winnerScreen').style.display = 'none';
+            document.getElementById('themeScreen').style.display = 'grid';
+            document.getElementById('themeScreen').classList.add('fade-in');
+        }
+
+        // Nouveaux thèmes supplémentaires
+        const ADDITIONAL_THEMES = [
+            { value: 'height', label: '📏 Taille', description: 'Devine les Pokémon en fonction de leur taille' },
+            { value: 'weight', label: '⚖️ Poids', description: 'Indices basés sur le poids des Pokémon' },
+            { value: 'cries', label: '🔊 Cris', description: 'Reconnais les Pokémon par leurs cris caractéristiques' },
+            { value: 'habitat', label: '🌍 Habitat', description: 'Devine selon l\'habitat naturel des Pokémon' },
+            { value: 'egg-groups', label: '🥚 Groupes Œuf', description: 'Indices basés sur les groupes d\'œufs' },
+            { value: 'abilities', label: '💫 Talents', description: 'Devine grâce aux talents spéciaux des Pokémon' },
+            { value: 'stats', label: '📊 Statistiques', description: 'Indices sur les stats de combat des Pokémon' },
+            { value: 'color', label: '🎨 Couleur', description: 'Devine la couleur principale des Pokémon' }
+        ];
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Jeu Pokémon Team Builder chargé !');
+            
+            // Afficher l'écran de salon par défaut
+            document.getElementById('themeScreen').style.display = 'none';
+            document.getElementById('roomScreen').style.display = 'block';
+            
+            // Initialiser Socket.io
+            socket = io('https://your-socket-server-url.com', {
+                transports: ['websocket']
+            });
+            
+            setupSocketListeners();
+            loadAllPokemon();
+        });
+
+        function setupSocketListeners() {
+            socket.on('connect', () => {
+                console.log('Connecté au serveur');
+            });
+            
+            socket.on('room-created', (data) => {
+                currentRoom = data.room;
+                playerNumber = 1;
+                updateRoomUI();
+            });
+            
+            socket.on('room-joined', (data) => {
+                currentRoom = data.room;
+                playerNumber = 2;
+                updateRoomUI();
+            });
+            
+            socket.on('player-joined', (data) => {
+                document.getElementById('player2Status').textContent = 'Joueur 2: Connecté';
+                document.getElementById('startGameBtn').style.display = 'block';
+            });
+            
+            socket.on('player-ready', (data) => {
+                playersReady[`player${data.player}`] = true;
+                document.getElementById(`player${data.player}Status`).textContent = 
+                    `Joueur ${data.player}: Prêt`;
+                document.getElementById(`player${data.player}Status`).classList.add('ready');
+                
+                if (playersReady.player1 && playersReady.player2) {
+                    document.getElementById('startGameBtn').disabled = false;
+                }
+            });
+            
+            socket.on('game-started', (data) => {
+                gameState.isMultiplayer = true;
+                gameState.gameRoom = currentRoom;
+                document.getElementById('roomScreen').style.display = 'none';
+                document.getElementById('themeScreen').style.display = 'grid';
+            });
+            
+            socket.on('theme-selected', (data) => {
+                selectTheme(data.theme);
+            });
+            
+            socket.on('pokemon-selected', (data) => {
+                if (data.player !== playerNumber) {
+                    if (data.player === 1) {
+                        gameState.player1Team.push(data.pokemon);
+                    } else {
+                        gameState.player2Team.push(data.pokemon);
+                    }
+                    updateTeamDisplay();
+                }
+            });
+            
+            socket.on('next-phase', (data) => {
+                gameState.currentPlayer = data.currentPlayer;
+                startNewRound();
+            });
+        }
+
+        function createRoom() {
+            const roomCode = document.getElementById('roomCode').value || generateRoomCode();
+            socket.emit('create-room', { room: roomCode });
+        }
+
+        function joinRoom() {
+            const roomCode = document.getElementById('roomCode').value;
+            if (roomCode) {
+                socket.emit('join-room', { room: roomCode });
+            }
+        }
+
+        function generateRoomCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        function updateRoomUI() {
+            document.getElementById('roomInfo').style.display = 'block';
+            document.getElementById('playerStatus').style.display = 'flex';
+            document.getElementById('currentRoom').textContent = currentRoom;
+            document.getElementById('shareCode').textContent = currentRoom;
+            document.getElementById('player1Status').textContent = `Joueur 1: ${playerNumber === 1 ? 'Vous' : 'Connecté'}`;
+            
+            if (playerNumber === 1) {
+                document.getElementById('player1Status').classList.add('ready');
+            }
+        }
+
+        function startMultiplayerGame() {
+            socket.emit('player-ready', { room: currentRoom, player: playerNumber });
+        }
+
+        async function loadAllPokemon() {
+            document.getElementById('themeScreen').style.display = 'none';
+            document.getElementById('loadingScreen').style.display = 'block';
+            
+            for (let i = 1; i <= POKEMON_COUNT; i++) {
+                try {
+                    const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${i}`);
+                    const speciesResponse = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${i}`);
+                    
+                    if (response.ok && speciesResponse.ok) {
+                        const pokemonData = await response.json();
+                        const speciesData = await speciesResponse.json();
+                        
+                        // Trouver la description en français
+                        let frDescription = "Description non disponible";
+                        const frEntry = speciesData.flavor_text_entries.find(entry => 
+                            entry.language.name === 'fr'
+                        );
+                        if (frEntry) {
+                            frDescription = frEntry.flavor_text.replace(/\n/g, ' ');
+                        }
+
+                        // Trouver le nom en français
+                        let frName = pokemonData.name;
+                        const frNameEntry = speciesData.names.find(name => 
+                            name.language.name === 'fr'
+                        );
+                        if (frNameEntry) {
+                            frName = frNameEntry.name;
+                        }
+
+                        const pokemon = {
+                            id: pokemonData.id,
+                            name: frName,
+                            types: pokemonData.types.map(t => capitalizeFirstLetter(t.type.name)),
+                            generation: getGeneration(pokemonData.id),
+                            sprite: pokemonData.sprites.other['official-artwork'].front_default || pokemonData.sprites.front_default,
+                            description: frDescription,
+                            height: pokemonData.height / 10, // Conversion en mètres
+                            weight: pokemonData.weight / 10, // Conversion en kg
+                            cries: pokemonData.cries?.latest || pokemonData.cries?.legacy,
+                            habitat: speciesData.habitat ? capitalizeFirstLetter(speciesData.habitat.name) : 'Inconnu',
+                            egg_groups: speciesData.egg_groups.map(eg => capitalizeFirstLetter(eg.name)),
+                            abilities: pokemonData.abilities.map(a => capitalizeFirstLetter(a.ability.name)),
+                            stats: {
+                                hp: pokemonData.stats[0].base_stat,
+                                attack: pokemonData.stats[1].base_stat,
+                                defense: pokemonData.stats[2].base_stat,
+                                special_attack: pokemonData.stats[3].base_stat,
+                                special_defense: pokemonData.stats[4].base_stat,
+                                speed: pokemonData.stats[5].base_stat
+                            },
+                            color: speciesData.color ? capitalizeFirstLetter(speciesData.color.name) : 'Inconnu',
+                            base_experience: pokemonData.base_experience,
+                            capture_rate: speciesData.capture_rate,
+                            growth_rate: capitalizeFirstLetter(speciesData.growth_rate.name)
+                        };
+                        
+                        pokemonDatabase.push(pokemon);
+                    }
+                } catch (error) {
+                    console.error(`Erreur chargement Pokémon ${i}:`, error);
+                }
+                
+                loadedPokemonCount++;
+                const progress = Math.round((loadedPokemonCount / POKEMON_COUNT) * 100);
+                document.getElementById('loadingProgress').textContent = `${progress}%`;
+                
+                // Mettre à jour toutes les 10 Pokémon pour des performances
+                if (i % 10 === 0) {
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+            }
+            
+            gameState.pokemonLoaded = true;
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('themeScreen').style.display = 'grid';
+            document.getElementById('themeScreen').classList.add('fade-in');
+            
+            // Ajouter les thèmes supplémentaires
+            ADDITIONAL_THEMES.forEach(theme => {
+                const themeCard = document.createElement('div');
+                themeCard.className = 'theme-card';
+                themeCard.onclick = () => selectTheme(theme.value);
+                themeCard.innerHTML = `
+                    <h3>${theme.label}</h3>
+                    <p>${theme.description}</p>
+                `;
+                document.getElementById('themeScreen').appendChild(themeCard);
+            });
+        }
+
+        function getGeneration(id) {
+            if (id <= 151) return 1;
+            if (id <= 251) return 2;
+            if (id <= 386) return 3;
+            if (id <= 493) return 4;
+            if (id <= 649) return 5;
+            if (id <= 721) return 6;
+            if (id <= 809) return 7;
+            if (id <= 905) return 8;
+            return 9;
+        }
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+    </script>
+</body>
+</html>

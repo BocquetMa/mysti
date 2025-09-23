@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "next-auth": "^4.24.11",
+    "react-hot-toast": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/next-auth": "^3.13.0"
+  }
+}
